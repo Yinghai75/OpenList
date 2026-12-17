@@ -33,9 +33,10 @@ type Link struct {
 	Expiration *time.Duration // local cache expiration; not transferred by Clone
 
 	//for accelerating request, use multi-thread downloading
-	Concurrency   int   `json:"concurrency"`
-	PartSize      int   `json:"part_size"`
-	ContentLength int64 `json:"content_length"` // 转码视频、缩略图
+	ReadIdleTimeout time.Duration `json:"-"`
+	Concurrency     int           `json:"concurrency"`
+	PartSize        int           `json:"part_size"`
+	ContentLength   int64         `json:"content_length"` // 转码视频、缩略图
 
 	utils.SyncClosers `json:"-"`
 	// 如果SyncClosers中的资源被关闭后Link将不可用，则此值应为 true
@@ -48,6 +49,7 @@ func (l *Link) Clone() *Link {
 		URL:              l.URL,
 		Header:           l.Header,
 		RangeReader:      l.RangeReader,
+		ReadIdleTimeout:  l.ReadIdleTimeout,
 		Concurrency:      l.Concurrency,
 		PartSize:         l.PartSize,
 		ContentLength:    l.ContentLength,

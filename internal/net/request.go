@@ -404,8 +404,8 @@ func (d *downloader) downloadChunk(ch *chunk) bool {
 				params.Range.Start = ch.start
 				params.Range.Length = ch.size
 			}
-			log.Warnf("err chunk_%d, object part download error %s, retrying attempt %d. %v",
-				ch.id, params.URL, retry, err)
+			log.Warnf("chunk %d interrupted at byte %d, retry %d: %T",
+				ch.id, ch.start, retry, err)
 		} else if err == errInfiniteRetry {
 			retry--
 		} else if err == errCancelConcurrency {

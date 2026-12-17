@@ -339,6 +339,9 @@ func (t *FileTransferTask) RunWithNextTaskCallback(f func(nextTask *FileTransfer
 	if err != nil {
 		return errors.WithMessagef(err, "failed get [%s] link", t.SrcActualPath)
 	}
+	if optimizer, ok := t.SrcStorage.(driver.CopyLinkOptimizer); ok && t.TaskType != move {
+		link = optimizer.CopyDownloadLink(link, srcObj.GetSize())
+	}
 	// any link provided is seekable
 	streamObj := srcObj
 	if t.DstName != "" {

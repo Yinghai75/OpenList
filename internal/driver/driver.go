@@ -39,6 +39,12 @@ type Reader interface {
 	Link(ctx context.Context, file model.Obj, args model.LinkArgs) (*model.Link, error)
 }
 
+// CopyLinkOptimizer can tune a server-side copy without changing a shared
+// link. Return the original link or a clone that owns it.
+type CopyLinkOptimizer interface {
+	CopyDownloadLink(link *model.Link, size int64) *model.Link
+}
+
 type GetRooter interface {
 	GetRoot(ctx context.Context) (model.Obj, error)
 }

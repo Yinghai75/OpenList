@@ -160,6 +160,20 @@ func (d *Open115) List(ctx context.Context, dir model.Obj, args model.ListArgs) 
 	return res, nil
 }
 
+// CopyDownloadLink leaves cached links and playback requests untouched.
+func (d *Open115) CopyDownloadLink(link *model.Link, size int64) *model.Link {
+	if !d.ParallelCopy || size <= 0 || link.URL == "" || link.RangeReader != nil {
+		return link
+	}
+	const partSize = 64 << 20
+	dl := link.Clone()
+	dl.ReadIdleTimeout = 10 * time.Second
+	if size >= 2*partSize {
+		dl.Concurrency, dl.PartSize = 2, partSize
+	}
+	return dl
+}
+
 func (d *Open115) Link(ctx context.Context, file model.Obj, args model.LinkArgs) (*model.Link, error) {
 	if err := d.WaitLimit(ctx); err != nil {
 		return nil, err

@@ -55,11 +55,8 @@ func GetRangeReaderFromLink(size int64, link *model.Link) (model.RangeReaderIF, 
 			d.Concurrency = link.Concurrency
 			d.PartSize = link.PartSize
 			d.HttpClient = func(ctx context.Context, params *net.HttpRequestParams) (*http.Response, error) {
-				if ServerDownloadLimit == nil {
-					return net.DefaultHttpRequestFunc(ctx, params)
-				}
-				resp, err := net.DefaultHttpRequestFunc(ctx, params)
-				if err == nil && resp.Body != nil {
+				resp, err := requestRange(ctx, params, link.ReadIdleTimeout)
+				if err == nil && ServerDownloadLimit != nil && resp.Body != nil {
 					resp.Body = &RateLimitReader{
 						Ctx:     ctx,
 						Reader:  resp.Body,
@@ -88,9 +85,7 @@ func GetRangeReaderFromLink(size int64, link *model.Link) (model.RangeReaderIF, 
 		}
 		requestHeader, _ := ctx.Value(conf.RequestHeaderKey).(http.Header)
 		header := net.ProcessHeader(requestHeader, link.Header)
-		header = http_range.ApplyRangeToHttpHeader(httpRange, header)
-
-		response, err := net.RequestHttp(ctx, "GET", header, link.URL)
+		response, err := requestRange(ctx, &net.HttpRequestParams{URL: link.URL, HeaderRef: header, Range: httpRange, Size: size}, link.ReadIdleTimeout)
 		if err != nil {
 			if _, ok := errs.UnwrapOrSelf(err).(net.HttpStatusCodeError); ok {
 				return nil, err
